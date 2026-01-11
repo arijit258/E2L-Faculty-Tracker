@@ -1,0 +1,345 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load schedule_extras %}
+
+{% block title %}Schedule Analysis - Faculty Tracker{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Schedule Analysis</h1>
+        <p>View and analyze weekly schedules for all teachers</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'faculty:schedule_export' %}" target="_blank" class="btn btn-outline-primary">
+            <i class="fas fa-file-csv me-2"></i>Export All
+        </a>
+        <a href="{% url 'faculty:schedule_export_by_program' %}" target="_blank" class="btn btn-primary">
+            <i class="fas fa-file-excel me-2"></i>Export by Program
+        </a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="icon primary">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <h3>{{ teachers_list|length }}</h3>
+            <p>Teachers with Schedules</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card info">
+            <div class="icon info">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3>{{ all_teachers|length }}</h3>
+            <p>Total Teachers</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background: rgba(16, 185, 129, 0.1); color: #16a34a;">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3>{{ total_slots_all|default:0 }}</h3>
+            <p>Total Schedule Slots</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card {% if total_conflicts > 0 %}danger{% else %}success{% endif %}">
+            <div class="icon {% if total_conflicts > 0 %}" style="background: rgba(220, 53, 69, 0.1); color: #dc2626;"{% else %}success{% endif %}">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>{{ total_conflicts }}</h3>
+            <p>Schedule Conflicts</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Card -->
+<div class="content-card">
+    <div class="content-card-header">
+        <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filter Schedules</h5>
+    </div>
+    <div class="content-card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Teacher</label>
+                <select name="teacher" class="form-select">
+                    <option value="">All Teachers</option>
+                    {% for teacher in all_teachers %}
+                    <option value="{{ teacher.id }}" {% if selected_teacher == teacher.id|stringformat:"s" %}selected{% endif %}>
+                        {{ teacher.first_name }} {{ teacher.last_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
+                        {{ dept.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Program</label>
+                <select name="program" class="form-select">
+                    <option value="">All Programs</option>
+                    {% for prog in programs %}
+                    <option value="{{ prog.id }}" {% if selected_program == prog.id|stringformat:"s" %}selected{% endif %}>
+                        {{ prog.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="fas fa-search me-2"></i>Search
+                    </button>
+                    <a href="{% url 'faculty:schedule_analysis' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-redo"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="mb-4">
+    <div class="tabs" style="background: transparent; gap: 4px;">
+        <a href="{% url 'faculty:schedule_analysis' %}" class="tab {% if not show_conflicts %}active{% endif %}">
+            <i class="fas fa-calendar-week me-2"></i>Weekly Schedules
+        </a>
+        <a href="?show_conflicts=yes{% if selected_teacher %}&teacher={{ selected_teacher }}{% endif %}{% if selected_department %}&department={{ selected_department }}{% endif %}" class="tab {% if show_conflicts %}active{% endif %}">
+            <i class="fas fa-exclamation-triangle me-2"></i>Conflicts ({{ total_conflicts }})
+        </a>
+    </div>
+</div>
+
+<!-- Conflict Alert -->
+{% if total_conflicts > 0 and not show_conflicts %}
+<div class="content-card" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #f59e0b;">
+    <div class="content-card-body d-flex align-items-center gap-3">
+        <i class="fas fa-exclamation-circle fs-1 text-warning"></i>
+        <div class="flex-grow-1">
+            <div class="fw-bold text-warning">{{ total_conflicts }} Schedule Conflict(s) Detected</div>
+            <div class="text-muted small">Click on "Conflicts" tab to view and resolve schedule conflicts.</div>
+        </div>
+        <a href="?show_conflicts=yes{% if selected_teacher %}&teacher={{ selected_teacher }}{% endif %}" class="btn btn-warning">
+            <i class="fas fa-eye me-2"></i>View Conflicts
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Schedule List -->
+{% if show_conflicts %}
+    <!-- Show Conflicts Only -->
+    {% if conflicts %}
+        {% for conflict in conflicts %}
+        <div class="content-card" style="border-left: 4px solid #dc2626;">
+            <div class="content-card-header" style="background: #fef2f2;">
+                <h5 class="mb-0 text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Conflict #{{ forloop.counter }}
+                </h5>
+            </div>
+            <div class="content-card-body">
+                <p class="text-danger mb-3"><strong>{{ conflict.description }}</strong></p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded" style="background: #f8f9fa; border: 1px solid #e5e7eb;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                    {{ conflict.slot1.teacher.first_name|first }}{{ conflict.slot1.teacher.last_name|first }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold">{{ conflict.slot1.teacher.full_name }}</div>
+                                    <div class="text-muted small">{{ conflict.slot1.subject.name }}</div>
+                                </div>
+                                <div class="ms-auto text-end">
+                                    <span class="badge bg-primary">{{ conflict.slot1.get_day_name }}</span>
+                                    <div class="text-muted small mt-1">{{ conflict.slot1.start_time }} - {{ conflict.slot1.end_time }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded" style="background: #f8f9fa; border: 1px solid #e5e7eb;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                    {{ conflict.slot2.teacher.first_name|first }}{{ conflict.slot2.teacher.last_name|first }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold">{{ conflict.slot2.teacher.full_name }}</div>
+                                    <div class="text-muted small">{{ conflict.slot2.subject.name }}</div>
+                                </div>
+                                <div class="ms-auto text-end">
+                                    <span class="badge bg-danger">{{ conflict.slot2.get_day_name }}</span>
+                                    <div class="text-muted small mt-1">{{ conflict.slot2.start_time }} - {{ conflict.slot2.end_time }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="content-card">
+            <div class="empty-state">
+                <i class="fas fa-check-circle text-success"></i>
+                <h5>No Conflicts Found</h5>
+                <p>There are no schedule conflicts detected with the current filters.</p>
+            </div>
+        </div>
+    {% endif %}
+{% else %}
+    <!-- Show All Schedules - Grid View -->
+    {% if teachers_list %}
+        <div class="row g-4">
+            {% for item in teachers_list %}
+            <div class="col-lg-6 col-xl-4">
+                <div class="content-card h-100 teacher-schedule-card" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                    <!-- Teacher Header -->
+                    <div class="teacher-card-header" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); padding: 20px; color: white; border-radius: 15px 15px 0 0;" onclick="toggleSchedule(this)">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-3">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">
+                                    {{ item.teacher.first_name|first }}{{ item.teacher.last_name|first }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold" style="font-size: 1.1rem;">{{ item.teacher.first_name }} {{ item.teacher.last_name }}</div>
+                                    <div class="small opacity-75">
+                                        {% for dept in item.teacher.departments.all %}{{ dept.name }}{% if not forloop.last %}, {% endif %}{% empty %}No Department{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-white text-primary" style="font-size: 0.85rem;">
+                                    <i class="bi bi-calendar3 me-1"></i>{{ item.total_slots }} slots
+                                </span>
+                                <i class="fas fa-chevron-down mt-2 d-block" style="transition: transform 0.3s ease; cursor: pointer;"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Schedule Content -->
+                    <div class="schedule-content" style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease;">
+                        <div class="p-3">
+                            {% for day_num, day_name in days_of_week %}
+                            {% with item.schedule_by_day|dictgetitem:day_num as day_slots %}
+                            {% if day_slots %}
+                            <div class="day-section mb-3">
+                                <div class="d-flex align-items-center gap-2 mb-2" style="color: #4f46e5; font-weight: 600; font-size: 0.9rem;">
+                                    <i class="fas fa-circle" style="font-size: 0.5rem; vertical-align: middle;"></i>
+                                    {{ day_name }}
+                                    <span class="badge bg-light text-dark ms-auto" style="font-size: 0.75rem;">{{ day_slots|length }}</span>
+                                </div>
+                                {% for slot in day_slots %}
+                                <div class="schedule-slot mb-2 p-2 rounded" style="background: #f8f9fa; border-left: 3px solid #4f46e5; transition: all 0.2s ease;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div style="min-width: 70px; font-size: 0.8rem; font-weight: 600; color: #0369a1;">
+                                            {{ slot.start_time|time:"H:i" }}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold" style="font-size: 0.9rem; color: #1f2937;">{{ slot.subject.name }}</div>
+                                            <div class="d-flex gap-1 mt-1">
+                                                <span class="badge bg-info text-white" style="font-size: 0.65rem;">{{ slot.subject.program.code }}</span>
+                                                {% if slot.room %}
+                                                <span class="badge bg-secondary" style="font-size: 0.65rem;"><i class="fas fa-map-marker-alt me-1"></i>{{ slot.room }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div style="font-size: 0.75rem; color: #6b7280;">
+                                            {{ slot.end_time|time:"H:i" }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                            {% endfor %}
+                            
+                            {% if not item.schedule_by_day %}
+                            <div class="text-center py-4 text-muted">
+                                <i class="fas fa-calendar-plus fs-2 d-block mb-2 opacity-50"></i>
+                                <p class="mb-0">No schedule slots</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="content-card">
+            <div class="empty-state">
+                <i class="fas fa-calendar-alt text-muted"></i>
+                <h5>No Schedules Found</h5>
+                <p>No teachers have schedule slots matching your filters.</p>
+                <a href="{% url 'faculty:teacher_list' %}" class="btn btn-primary">
+                    <i class="fas fa-users me-2"></i>View Teachers
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endif %}
+
+<style>
+.teacher-schedule-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+}
+
+.schedule-slot:hover {
+    background: #e0f2fe !important;
+    border-left-color: #0369a1 !important;
+}
+
+.content-card {
+    overflow: hidden;
+}
+</style>
+
+<script>
+function toggleSchedule(header) {
+    const content = header.nextElementSibling;
+    const icon = header.querySelector('i.fa-chevron-down');
+    
+    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+        content.style.maxHeight = '0';
+        if (icon) {
+            icon.style.transform = 'rotate(0deg)';
+        }
+    } else {
+        content.style.maxHeight = '800px';
+        if (icon) {
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+}
+
+// Auto-expand if only one teacher
+{% if selected_teacher %}
+document.addEventListener('DOMContentLoaded', function() {
+    const firstHeader = document.querySelector('.teacher-card-header');
+    if (firstHeader) {
+        toggleSchedule(firstHeader);
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

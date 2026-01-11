@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit Session{% else %}Add Session{% endif %} - Faculty Tracker{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1>{% if object %}Edit Session{% else %}Log New Class{% endif %}</h1>
+    <p>{% if object %}Update session details{% else %}Record a new class session{% endif %}</p>
+</div>
+
+<!-- Form Card -->
+<div class="content-card animate-fadeInUp">
+    <div class="content-card-header">
+        <h5><i class="fas fa-calendar-plus me-2 text-primary"></i>{% if object %}Session Details{% else %}Class Information{% endif %}</h5>
+    </div>
+    <div class="content-card-body">
+        <form method="POST" id="sessionForm">
+            {% csrf_token %}
+            
+            <!-- Class Information Section -->
+            {% if not object %}
+            <h6 class="form-section-title">
+                <i class="fas fa-info-circle me-2"></i>Class Information
+            </h6>
+            {% endif %}
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    {{ form.teacher|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.subject|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.date|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.status|as_crispy_field }}
+                </div>
+            </div>
+            
+            {% if not object %}
+            <div class="section-divider"></div>
+            
+            <!-- Time & Duration Section -->
+            <h6 class="form-section-title">
+                <i class="fas fa-clock me-2"></i>Time & Duration
+            </h6>
+            {% endif %}
+            
+            <div class="row g-4">
+                <div class="col-md-3">
+                    {{ form.start_time|as_crispy_field }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.end_time|as_crispy_field }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.duration|as_crispy_field }}
+                    {% if not object %}
+                    <small class="form-text">
+                        <i class="fas fa-info-circle me-1"></i>Auto-calculated from time range
+                    </small>
+                    {% endif %}
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    {% if not object %}
+                    <div class="duration-badge auto">
+                        <i class="fas fa-magic me-1"></i>Auto Calculated
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if not object %}
+            <div class="section-divider"></div>
+            
+            <!-- Class Mode Section -->
+            <h6 class="form-section-title">
+                <i class="fas fa-map-marker-alt me-2"></i>Class Mode
+            </h6>
+            {% endif %}
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    {{ form.mode|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.room|as_crispy_field }}
+                </div>
+            </div>
+            
+            {% if not object %}
+            <div class="section-divider"></div>
+            
+            <!-- Class Details Section -->
+            <h6 class="form-section-title">
+                <i class="fas fa-book me-2"></i>Class Details
+            </h6>
+            {% endif %}
+            
+            <div class="row g-4">
+                <div class="col-md-12">
+                    {{ form.topics_covered|as_crispy_field }}
+                    {% if not object %}
+                    <small class="form-text">Describe the topics covered in this class session</small>
+                    {% endif %}
+                </div>
+                <div class="col-12">
+                    {{ form.notes|as_crispy_field }}
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="row mt-4">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                    <a href="{% url 'faculty:schedule' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back
+                    </a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-save me-2"></i>{% if object %}Update{% else %}Save Class Log{% endif %}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-section-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #a0aec0;
+    font-weight: 700;
+    margin-bottom: 20px;
+    margin-top: 20px;
+}
+
+.section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e8ecf1, transparent);
+    margin: 20px 0;
+}
+
+.duration-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.duration-badge.auto {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const teacherSelect = document.getElementById('id_teacher');
+    const subjectSelect = document.getElementById('id_subject');
+    const startTimeInput = document.getElementById('id_start_time');
+    const endTimeInput = document.getElementById('id_end_time');
+    const durationInput = document.getElementById('id_duration');
+    const dateInput = document.getElementById('id_date');
+    const form = document.getElementById('sessionForm');
+    
+    // Auto-calculate duration when time fields change
+    function calculateDuration() {
+        const startTime = startTimeInput.value;
+        const endTime = endTimeInput.value;
+        
+        if (startTime && endTime && dateInput) {
+            // Parse time strings (format: HH:MM)
+            const parseTime = (timeStr) => {
+                const parts = timeStr.split(':');
+                if (parts.length !== 2) return null;
+                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+            };
+            
+            const startMinutes = parseTime(startTime);
+            const endMinutes = parseTime(endTime);
+            
+            if (startMinutes !== null && endMinutes !== null) {
+                let diffMinutes = endMinutes - startMinutes;
+                
+                // Handle overnight classes
+                if (diffMinutes < 0) {
+                    diffMinutes = (24 * 60 - startMinutes) + endMinutes;
+                }
+                
+                const durationHours = diffMinutes / 60;
+                const roundedDuration = Math.round(durationHours * 100) / 100;
+                
+                if (roundedDuration > 0 && roundedDuration <= 24) {
+                    durationInput.value = roundedDuration;
+                }
+            }
+        }
+    }
+    
+    // Add event listeners for duration calculation
+    [startTimeInput, endTimeInput].forEach(element => {
+        element.addEventListener('change', calculateDuration);
+    });
+    
+    // Load subjects for selected teacher
+    teacherSelect.addEventListener('change', function() {
+        const teacherId = this.value;
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+        
+        if (teacherId) {
+            const url = `{% url 'faculty:get_teacher_subjects' %}?teacher_id=${teacherId}`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    data.subjects.forEach(subject => {
+                        const option = document.createElement('option');
+                        option.value = subject.id;
+                        option.textContent = `${subject.code} - ${subject.name} (${subject.program__name})`;
+                        subjectSelect.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading subjects:', error);
+                });
+        }
+    });
+});
+</script>
+{% endblock %}

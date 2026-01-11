@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Faculty Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .main-content {
+            padding: 30px;
+        }
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            object-fit: cover;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .profile-body {
+            padding: 30px;
+        }
+        .info-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        .form-card .card-header {
+            background: white;
+            border-bottom: 2px solid #f8f9fa;
+            padding: 20px 30px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .form-card .card-body {
+            padding: 30px;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 40px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-0">
+                <div class="p-4 text-center text-white">
+                    <h4 class="mb-0">Faculty Management</h4>
+                    <p class="small opacity-75 mb-0">Teacher Portal</p>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="{% url 'accounts:teacher_dashboard' %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:log_class' %}">
+                        <i class="bi bi-journal-plus"></i> Log Class
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:class_history' %}">
+                        <i class="bi bi-clock-history"></i> Class History
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:request_subject' %}">
+                        <i class="bi bi-book-plus"></i> Request Subject
+                    </a>
+                    <a class="nav-link active" href="{% url 'accounts:teacher_profile' %}">
+                        <i class="bi bi-person"></i> Profile
+                    </a>
+                    <form action="{% url 'accounts:logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link text-white text-decoration-none" style="background: none; border: none; cursor: pointer; width: 100%; text-align: left; padding: 12px 20px; border-radius: 10px; margin: 5px 10px; transition: all 0.3s ease;">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </nav>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="row">
+                    <!-- Profile Info -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="profile-card">
+                            <div class="profile-header">
+                                {% if profile.photo %}
+                                    <img src="{{ profile.photo.url }}" alt="Avatar" class="profile-avatar mb-3">
+                                {% else %}
+                                    <div class="profile-avatar d-flex align-items-center justify-content-center mx-auto mb-3" style="font-size: 3rem; background: rgba(255,255,255,0.2);">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                {% endif %}
+                                <h4 class="mb-1">{{ profile.user.get_full_name|default:profile.user.username }}</h4>
+                                <p class="mb-0 opacity-75">{{ profile.user.email }}</p>
+                                <span class="badge {% if profile.is_approved %}bg-success{% else %}bg-warning{% endif %} mt-2">
+                                    {% if profile.is_approved %}Approved{% else %}Pending Approval{% endif %}
+                                </span>
+                            </div>
+                            <div class="profile-body">
+                                <div class="info-item">
+                                    <div class="info-label">Employee ID</div>
+                                    <div class="info-value">{{ profile.employee_id|default:"Not set" }}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Department</div>
+                                    <div class="info-value">{{ profile.department|default:"Not set" }}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Phone</div>
+                                    <div class="info-value">{{ profile.phone|default:"Not set" }}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Qualification</div>
+                                    <div class="info-value">{{ profile.qualification|default:"Not set" }}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Specialization</div>
+                                    <div class="info-value">{{ profile.specialization|default:"Not set" }}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Experience</div>
+                                    <div class="info-value">{{ profile.experience_years }} years</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Edit Form -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="form-card">
+                            <div class="card-header">
+                                <i class="bi bi-pencil me-2"></i>Edit Profile
+                            </div>
+                            <div class="card-body">
+                                {% if messages %}
+                                    {% for message in messages %}
+                                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                            {{ message }}
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                                
+                                <form method="post" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.phone.id_for_label }}" class="form-label">Phone</label>
+                                            {{ form.phone }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.department.id_for_label }}" class="form-label">Department</label>
+                                            {{ form.department }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.qualification.id_for_label }}" class="form-label">Qualification</label>
+                                            {{ form.qualification }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.specialization.id_for_label }}" class="form-label">Specialization</label>
+                                            {{ form.specialization }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.experience_years.id_for_label }}" class="form-label">Experience (Years)</label>
+                                            {{ form.experience_years }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <!-- Reserved for future expansion -->
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Date of Birth</label>
+                                            {{ form.date_of_birth }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.gender.id_for_label }}" class="form-label">Gender</label>
+                                            {{ form.gender }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.employee_id.id_for_label }}" class="form-label">Employee ID</label>
+                                            {{ form.employee_id }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.hire_date.id_for_label }}" class="form-label">Hire Date</label>
+                                            {{ form.hire_date }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.address.id_for_label }}" class="form-label">Address</label>
+                                        {{ form.address }}
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label for="{{ form.photo.id_for_label }}" class="form-label">Photo</label>
+                                        {{ form.photo }}
+                                        {% if profile.photo %}
+                                            <small class="text-muted">Current photo: {{ profile.photo.name }}</small>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <hr class="my-4">
+                                    
+                                    <h5 class="mb-3">Emergency Contact</h5>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label">Emergency Contact Name</label>
+                                            {{ form.emergency_contact_name }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="{{ form.emergency_contact_phone.id_for_label }}" class="form-label">Emergency Contact Phone</label>
+                                            {{ form.emergency_contact_phone }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-end mt-4">
+                                        <button type="submit" class="btn btn-save btn-primary text-white">
+                                            <i class="bi bi-check-lg me-2"></i>Save Changes
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

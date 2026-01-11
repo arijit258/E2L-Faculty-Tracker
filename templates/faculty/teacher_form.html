@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit Teacher{% else %}Add Teacher{% endif %} - Faculty Tracker{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1>{% if object %}Edit Teacher{% else %}Add New Teacher{% endif %}</h1>
+    <p>{% if object %}Update teacher information{% else %}Enter the new teacher's details{% endif %}</p>
+</div>
+
+<!-- Form Card -->
+<div class="content-card animate-fadeInUp">
+    <div class="content-card-header">
+        <h5><i class="fas fa-user-tie me-2 text-primary"></i>Teacher Information</h5>
+    </div>
+    <div class="content-card-body">
+        <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <div class="row g-4">
+                <!-- Personal Information Section -->
+                <div class="col-12">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-id-card me-2"></i>Personal Information
+                    </h6>
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.first_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.last_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.email|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.phone|as_crispy_field }}
+                </div>
+                <div class="col-12">
+                    {{ form.address|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.date_of_birth|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.gender|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.photo|as_crispy_field }}
+                </div>
+                
+                <!-- Professional Information Section -->
+                <div class="col-12 mt-4">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-briefcase me-2"></i>Professional Information
+                    </h6>
+                </div>
+                
+                <div class="col-md-4">
+                    {{ form.employee_id|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-building me-2 text-primary"></i>Departments
+                        </label>
+                        <input type="text" id="department-search" class="form-control mb-2" placeholder="Search departments..." autocomplete="off">
+                        <div class="department-dropdown border rounded" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1000; background: white; width: calc(25% - 15px); box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                            {% for dept in departments %}
+                            <div class="department-option p-2 cursor-pointer hover-bg-light border-bottom" data-value="{{ dept.id }}" data-label="{{ dept.name }}" style="cursor: pointer;">
+                                <i class="far fa-square me-2 text-muted"></i>
+                                <span>{{ dept.name }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="selected-departments" class="d-flex flex-wrap gap-2 mt-2"></div>
+                        <input type="hidden" name="departments" id="departments-input" value="{% if form.departments.value %}{{ form.departments.value|join:',' }}{% endif %}">
+                        {% if form.departments.errors %}
+                        <div class="invalid-feedback d-block">{{ form.departments.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Select one or more departments for this teacher</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    {{ form.status|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.qualification|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.specialization|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.experience_years|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.hourly_rate|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.hire_date|as_crispy_field }}
+                </div>
+                
+                <!-- Emergency Contact Section -->
+                <div class="col-12 mt-4">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-phone-alt me-2"></i>Emergency Contact
+                    </h6>
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.emergency_contact_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.emergency_contact_phone|as_crispy_field }}
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="row mt-4">
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <a href="{% url 'faculty:teacher_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>{% if object %}Update{% else %}Save{% endif %} Teacher
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    var forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+
+// Image preview
+document.getElementById('id_photo').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (file) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var preview = document.querySelector('.photo-preview') || createPreview();
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function createPreview() {
+    var container = document.querySelector('.col-md-4:last-child .mb-3');
+    var img = document.createElement('img');
+    img.className = 'photo-preview rounded mt-2';
+    img.style.maxWidth = '200px';
+    img.style.objectFit = 'cover';
+    container.appendChild(img);
+    return img;
+}
+
+// Department Multi-Select with Search
+(function() {
+    'use strict';
+    
+    var searchInput = document.getElementById('department-search');
+    var dropdown = document.querySelector('.department-dropdown');
+    var options = document.querySelectorAll('.department-option');
+    var selectedContainer = document.getElementById('selected-departments');
+    var hiddenInput = document.getElementById('departments-input');
+    
+    // Get current selections from hidden input
+    var selectedDepts = new Set();
+    var deptLabels = {};
+    
+    // Build label lookup from options
+    options.forEach(function(opt) {
+        var value = opt.getAttribute('data-value');
+        var label = opt.getAttribute('data-label');
+        deptLabels[value] = label;
+    });
+    
+    // Initialize selected departments from hidden input
+    var initialValue = hiddenInput.value;
+    if (initialValue) {
+        initialValue.split(',').forEach(function(val) {
+            if (val.trim()) {
+                selectedDepts.add(val.trim());
+            }
+        });
+    }
+    
+    function updateHiddenInput() {
+        hiddenInput.value = Array.from(selectedDepts).join(',');
+    }
+    
+    function updateOptions() {
+        options.forEach(function(opt) {
+            var value = opt.getAttribute('data-value');
+            var checkbox = opt.querySelector('i');
+            if (selectedDepts.has(value)) {
+                checkbox.classList.remove('far', 'fa-square');
+                checkbox.classList.add('fas', 'fa-check-square');
+                opt.classList.add('bg-light');
+            } else {
+                checkbox.classList.remove('fas', 'fa-check-square');
+                checkbox.classList.add('far', 'fa-square');
+                opt.classList.remove('bg-light');
+            }
+        });
+    }
+    
+    function renderSelectedBadges() {
+        selectedContainer.innerHTML = '';
+        selectedDepts.forEach(function(deptId) {
+            var label = deptLabels[deptId] || deptId;
+            var badge = document.createElement('span');
+            badge.className = 'badge bg-primary selected-dept-badge';
+            badge.setAttribute('data-id', deptId);
+            badge.innerHTML = label + '<i class="fas fa-times ms-1" style="cursor: pointer;"></i>';
+            badge.querySelector('i').addEventListener('click', function() {
+                selectedDepts.delete(deptId);
+                renderSelectedBadges();
+                updateOptions();
+                updateHiddenInput();
+            });
+            selectedContainer.appendChild(badge);
+        });
+    }
+    
+    // Initialize
+    updateOptions();
+    renderSelectedBadges();
+    updateHiddenInput();
+    
+    // Show dropdown on focus
+    searchInput.addEventListener('focus', function() {
+        dropdown.style.display = 'block';
+    });
+    
+    // Search functionality
+    searchInput.addEventListener('input', function() {
+        var searchTerm = this.value.toLowerCase();
+        options.forEach(function(opt) {
+            var text = opt.querySelector('span').textContent.toLowerCase();
+            if (text.indexOf(searchTerm) > -1) {
+                opt.style.display = 'block';
+            } else {
+                opt.style.display = 'none';
+            }
+        });
+    });
+    
+    // Handle option click
+    options.forEach(function(opt) {
+        opt.addEventListener('click', function() {
+            var value = this.getAttribute('data-value');
+            if (selectedDepts.has(value)) {
+                selectedDepts.delete(value);
+            } else {
+                selectedDepts.add(value);
+            }
+            renderSelectedBadges();
+            updateOptions();
+            updateHiddenInput();
+        });
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+    
+    // Show dropdown when typing
+    searchInput.addEventListener('input', function() {
+        dropdown.style.display = 'block';
+    });
+})();
+</script>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 10px;
+        padding: 12px 15px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    
+    .form-label {
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+    
+    .text-muted {
+        color: #6b7280 !important;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .form-text {
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+    
+    .invalid-feedback {
+        font-size: 0.8rem;
+    }
+    
+    /* Multi-select department styles */
+    .department-dropdown {
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .department-option {
+        transition: all 0.2s ease;
+    }
+    
+    .department-option:hover {
+        background-color: #f3f4f6;
+    }
+    
+    .department-option.bg-light {
+        background-color: #e0e7ff !important;
+    }
+    
+    .department-option i {
+        color: var(--primary-color);
+    }
+    
+    .selected-dept-badge {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        border-radius: 6px;
+        animation: fadeInUp 0.3s ease;
+    }
+    
+    .selected-dept-badge i:hover {
+        color: #ff6b6b;
+    }
+    
+    .cursor-pointer {
+        cursor: pointer;
+    }
+    
+    .hover-bg-light:hover {
+        background-color: #f3f4f6;
+    }
+    
+    #department-search {
+        position: relative;
+        z-index: 1001;
+    }
+    
+    /* Position dropdown relative to the parent container */
+    .col-md-4 {
+        position: relative;
+    }
+</style>
+{% endblock %}

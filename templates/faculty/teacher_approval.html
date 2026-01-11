@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Approve Teacher - Faculty Tracker{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1>Teacher Approval</h1>
+    <p>Review and approve teacher registration</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="content-card animate-fadeInUp">
+            <div class="content-card-header">
+                <h5><i class="fas fa-user-check me-2 text-primary"></i>Teacher Details</h5>
+            </div>
+            <div class="content-card-body">
+                <!-- Teacher Info -->
+                <div class="text-center mb-4">
+                    {% if teacher_profile.user.teacher_profile.photo %}
+                    <img src="{{ teacher_profile.user.teacher_profile.photo.url }}" alt="{{ teacher_profile.full_name }}" 
+                         class="rounded-circle mb-3" style="width: 100px; height: 100px; object-fit: cover; border: 4px solid var(--primary-color);">
+                    {% else %}
+                    <div class="teacher-avatar mx-auto mb-3">
+                        {{ teacher_profile.user.first_name|first }}{{ teacher_profile.user.last_name|first }}
+                    </div>
+                    {% endif %}
+                    
+                    <h4 class="mb-1">{{ teacher_profile.full_name }}</h4>
+                    <p class="text-muted mb-0">{{ teacher_profile.user.email }}</p>
+                    <span class="badge bg-warning mt-2">Pending Approval</span>
+                </div>
+
+                <hr>
+
+                <!-- Teacher Details -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted">Phone</small>
+                            <p class="mb-0">{{ teacher_profile.phone|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted">Employee ID</small>
+                            <p class="mb-0">{{ teacher_profile.employee_id|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted">Department (Requested)</small>
+                            <p class="mb-0">{{ teacher_profile.department|default:"Not specified" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted">Applied Date</small>
+                            <p class="mb-0">{{ teacher_profile.created_at|date:"F d, Y" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted">Qualification</small>
+                            <p class="mb-0">{{ teacher_profile.qualification|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <small class="text-muted">Specialization</small>
+                            <p class="mb-0">{{ teacher_profile.specialization|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="mb-3">
+                            <small class="text-muted">Address</small>
+                            <p class="mb-0">{{ teacher_profile.address|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Department Selection Form -->
+                <form method="POST" id="approvalForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold required-field">Select Departments</label>
+                        <p class="text-muted small mb-3">Select one or more departments for this teacher (use search to find departments)</p>
+                        
+                        <select name="departments" id="id_departments" class="form-select select2" multiple required>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if not departments %}
+                        <div class="alert alert-warning mt-2">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            No departments available. Please <a href="{% url 'faculty:department_add' %}">create a department</a> first.
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{% url 'faculty:teacher_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                        <div class="d-flex gap-2">
+                            <input type="hidden" name="action" value="reject" id="actionInput">
+                            
+                            <button type="button" class="btn btn-danger" onclick="submitApproval('reject')">
+                                <i class="fas fa-times me-2"></i>Reject
+                            </button>
+                            
+                            <button type="button" class="btn btn-success" onclick="submitApproval('approve')" {% if not departments %}disabled{% endif %}>
+                                <i class="fas fa-check me-2"></i>Approve
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.teacher-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), #818cf8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 36px;
+    font-weight: 600;
+}
+
+.required-field::after {
+    content: " *";
+    color: #e53e3e;
+}
+
+.select2-container--default .select2-selection--multiple {
+    border-radius: 12px;
+    border: 2px solid #e8ecf1;
+    padding: 10px;
+    min-height: 50px;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+}
+</style>
+
+<!-- Include Select2 CSS and JS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css">
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Select2 with search
+    $('#id_departments').select2({
+        theme: 'bootstrap4',
+        placeholder: 'Search and select departments...',
+        allowClear: true,
+        multiple: true,
+        closeOnSelect: false,
+        language: {
+            noResults: function() {
+                return 'No departments found';
+            },
+            searching: function() {
+                return 'Searching...';
+            }
+        }
+    });
+});
+
+function submitApproval(action) {
+    const form = document.getElementById('approvalForm');
+    const actionInput = document.getElementById('actionInput');
+    const select = document.getElementById('id_departments');
+    
+    // Set the action
+    actionInput.value = action;
+    
+    if (action === 'approve') {
+        // Validate that at least one department is selected
+        if (select.selectedOptions.length === 0) {
+            alert('Please select at least one department before approving.');
+            return;
+        }
+        
+        // Confirm approval
+        if (!confirm('Are you sure you want to approve this teacher?')) {
+            return;
+        }
+    } else {
+        // Confirm rejection
+        if (!confirm('Are you sure you want to reject this teacher?')) {
+            return;
+        }
+    }
+    
+    // Submit the form
+    form.submit();
+}
+</script>
+{% endblock %}

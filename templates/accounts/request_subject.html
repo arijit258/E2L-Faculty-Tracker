@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Subject - Faculty Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --info-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: var(--primary-gradient);
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 14px 24px;
+            border-radius: 12px;
+            margin: 4px 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.18);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .form-card .card-header {
+            background: white;
+            border-bottom: 1px solid #eef2f7;
+            padding: 28px 35px;
+        }
+
+        .form-card .card-body {
+            padding: 35px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 14px 18px;
+            border: 2px solid #e8ecf1;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #e53e3e;
+        }
+
+        .btn-submit {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 48px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #ebf4ff 0%, #e6fffa 100%);
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-box i {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .request-type-card {
+            border: 2px solid #e8ecf1;
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .request-type-card:hover {
+            border-color: #667eea;
+        }
+
+        .request-type-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .request-type-card input[type="radio"] {
+            display: none;
+        }
+
+        .request-type-card .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .request-type-card .card-icon.new {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .request-type-card .card-icon.existing {
+            background: rgba(17, 153, 142, 0.1);
+            color: #11998e;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e8ecf1, transparent);
+            margin: 30px 0;
+        }
+
+        .form-text {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-0">
+                <div class="p-4 text-center text-white">
+                    <h4 class="mb-0 brand-title">Faculty Tracker</h4>
+                    <p class="small opacity-75 mb-0 mt-1">Teacher Portal</p>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="{% url 'accounts:teacher_dashboard' %}">
+                        <i class="bi bi-grid-1x2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:log_class' %}">
+                        <i class="bi bi-journal-plus"></i> Log Class
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:class_history' %}">
+                        <i class="bi bi-clock-history"></i> Class History
+                    </a>
+                    <a class="nav-link active" href="{% url 'accounts:request_subject' %}">
+                        <i class="bi bi-book-plus"></i> Request Subject
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:teacher_profile' %}">
+                        <i class="bi bi-person-gear"></i> Profile
+                    </a>
+                    <form action="{% url 'accounts:logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link text-white text-decoration-none" style="background: none; border: none; cursor: pointer; width: 100%; text-align: left; padding: 14px 24px; border-radius: 12px; margin: 4px 12px; transition: all 0.3s ease;">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="form-card">
+                            <div class="card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3 p-3 rounded-3" style="background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);">
+                                        <i class="bi bi-book-plus fs-3 text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-0 page-title">Request Subject</h4>
+                                        <p class="mb-0 page-subtitle">Add a new subject or request access to existing ones</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- Info Box -->
+                                <div class="info-box d-flex align-items-start">
+                                    <i class="bi bi-info-circle me-3 mt-1"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Request Guidelines</h6>
+                                        <p class="mb-0 small">You can either request to add a new course subject to the system or request access to teach an existing subject. An administrator will review your request.</p>
+                                    </div>
+                                </div>
+
+                                {% if messages %}
+                                    {% for message in messages %}
+                                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-radius: 12px;">
+                                            {{ message }}
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+
+                                <form method="post" id="subjectRequestForm">
+                                    {% csrf_token %}
+
+                                    <!-- Request Type Selection -->
+                                    <h6 class="text-uppercase fw-bold mb-4" style="color: #a0aec0; letter-spacing: 1px;">
+                                        <i class="bi bi-list-check me-2"></i>Request Type
+                                    </h6>
+
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <label class="request-type-card w-100" id="card-new">
+                                                <input type="radio" name="request_type" value="new" checked onchange="toggleRequestType()">
+                                                <div class="card-icon new mx-auto">
+                                                    <i class="bi bi-plus-circle-fill"></i>
+                                                </div>
+                                                <h6 class="fw-bold text-center mb-2">Add New Subject</h6>
+                                                <p class="text-muted small text-center mb-0">Request to create and teach a new subject that doesn't exist in the system</p>
+                                            </label>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="request-type-card w-100" id="card-existing">
+                                                <input type="radio" name="request_type" value="existing" onchange="toggleRequestType()">
+                                                <div class="card-icon existing mx-auto">
+                                                    <i class="bi bi-search"></i>
+                                                </div>
+                                                <h6 class="fw-bold text-center mb-2">Access Existing Subject</h6>
+                                                <p class="text-muted small text-center mb-0">Request access to teach an existing subject in the system</p>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="section-divider"></div>
+
+                                    <!-- New Subject Fields -->
+                                    <div id="new-subject-fields">
+                                        <h6 class="text-uppercase fw-bold mb-4" style="color: #a0aec0; letter-spacing: 1px;">
+                                            <i class="bi bi-plus-square me-2"></i>New Subject Details
+                                        </h6>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-4">
+                                                <label for="{{ form.program.id_for_label }}" class="form-label required-field">Program</label>
+                                                {{ form.program }}
+                                                {% if form.program.errors %}
+                                                    <div class="invalid-feedback d-block">{{ form.program.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-6 mb-4">
+                                                <label for="{{ form.subject_name.id_for_label }}" class="form-label required-field">Subject Name</label>
+                                                {{ form.subject_name }}
+                                                {% if form.subject_name.errors %}
+                                                    <div class="invalid-feedback d-block">{{ form.subject_name.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4 mb-4">
+                                                <label for="{{ form.subject_code.id_for_label }}" class="form-label required-field">Subject Code</label>
+                                                {{ form.subject_code }}
+                                                {% if form.subject_code.errors %}
+                                                    <div class="invalid-feedback d-block">{{ form.subject_code.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-4 mb-4">
+                                                <label for="{{ form.subject_type.id_for_label }}" class="form-label required-field">Subject Type</label>
+                                                {{ form.subject_type }}
+                                                {% if form.subject_type.errors %}
+                                                    <div class="invalid-feedback d-block">{{ form.subject_type.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-4 mb-4">
+                                                <label for="{{ form.semester.id_for_label }}" class="form-label">Semester</label>
+                                                {{ form.semester }}
+                                                <small class="form-text">e.g., "1st Semester", "Fall 2024" (optional)</small>
+                                                {% if form.semester.errors %}
+                                                    <div class="invalid-feedback d-block">{{ form.semester.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4 mb-4">
+                                                <label for="{{ form.credits.id_for_label }}" class="form-label required-field">Credits</label>
+                                                {{ form.credits }}
+                                                {% if form.credits.errors %}
+                                                    <div class="invalid-feedback d-block">{{ form.credits.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Existing Subject Fields -->
+                                    <div id="existing-subject-fields" style="display: none;">
+                                        <h6 class="text-uppercase fw-bold mb-4" style="color: #a0aec0; letter-spacing: 1px;">
+                                            <i class="bi bi-search me-2"></i>Select Existing Subject
+                                        </h6>
+
+                                        <div class="row">
+                                            <div class="col-md-12 mb-4">
+                                                <label for="{{ form.existing_subject.id_for_label }}" class="form-label required-field">Select Subject</label>
+                                                {{ form.existing_subject }}
+                                                <small class="form-text">Choose a subject you would like to teach</small>
+                                                {% if form.existing_subject.errors %}
+                                                    <div class="invalid-feedback d-block">{{ form.existing_subject.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="section-divider"></div>
+
+                                    <!-- Common Fields -->
+                                    <h6 class="text-uppercase fw-bold mb-4" style="color: #a0aec0; letter-spacing: 1px;">
+                                        <i class="bi bi-chat-square-text me-2"></i>Additional Information
+                                    </h6>
+
+                                    <div class="row">
+                                        <div class="col-md-12 mb-4">
+                                            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                                            {{ form.description }}
+                                            <small class="form-text">Describe the subject content, objectives, and requirements</small>
+                                            {% if form.description.errors %}
+                                                <div class="invalid-feedback d-block">{{ form.description.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-12 mb-4">
+                                            <label for="{{ form.reason.id_for_label }}" class="form-label required-field">Reason for Request</label>
+                                            {{ form.reason }}
+                                            <small class="form-text">Explain why you need this subject added or why you want access to it</small>
+                                            {% if form.reason.errors %}
+                                                <div class="invalid-feedback d-block">{{ form.reason.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div class="d-flex justify-content-between align-items-center mt-5">
+                                        <a href="{% url 'accounts:teacher_dashboard' %}" class="btn btn-outline-secondary" style="border-radius: 12px; padding: 14px 32px; font-weight: 600;">
+                                            <i class="bi bi-arrow-left me-2"></i>Back
+                                        </a>
+                                        <button type="submit" class="btn btn-primary btn-submit text-white">
+                                            <i class="bi bi-send me-2"></i>Submit Request
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize form based on URL parameter
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const type = urlParams.get('type');
+            if (type === 'existing') {
+                document.querySelector('input[name="request_type"][value="existing"]').checked = true;
+                toggleRequestType();
+            }
+        });
+
+        function toggleRequestType() {
+            const requestType = document.querySelector('input[name="request_type"]:checked').value;
+            const newFields = document.getElementById('new-subject-fields');
+            const existingFields = document.getElementById('existing-subject-fields');
+            const cardNew = document.getElementById('card-new');
+            const cardExisting = document.getElementById('card-existing');
+
+            if (requestType === 'new') {
+                newFields.style.display = 'block';
+                existingFields.style.display = 'none';
+                cardNew.classList.add('selected');
+                cardExisting.classList.remove('selected');
+            } else {
+                newFields.style.display = 'none';
+                existingFields.style.display = 'block';
+                cardNew.classList.remove('selected');
+                cardExisting.classList.add('selected');
+            }
+        }
+
+        // Set initial state
+        toggleRequestType();
+    </script>
+</body>
+</html>

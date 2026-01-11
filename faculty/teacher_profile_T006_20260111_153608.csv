@@ -1,0 +1,56 @@
+==================================================
+FACULTY TRACKER - TEACHER PROFILE REPORT
+==================================================
+
+PERSONAL INFORMATION
+Full Name,Jennifer Martinez
+Employee ID,T006
+Email,jennifer.martinez@faculty.edu
+Phone,555-1005
+Address,N/A
+Date of Birth,N/A
+Gender,Prefer not to say
+
+PROFESSIONAL INFORMATION
+Department,Civil Engineering
+Qualification,M.Tech
+Specialization,Structural Engineering
+Experience (Years),15
+Hourly Rate,1471.56
+Status,Active
+Hire Date,N/A
+
+EMERGENCY CONTACT
+Contact Name,N/A
+Contact Phone,N/A
+
+ASSIGNED SUBJECTS
+Subject Code,Subject Name,Program,Type,Semester
+No subjects assigned
+
+CLASS SUMMARY
+Period,All Time to Present
+Total Classes Conducted,10
+Total Teaching Hours,13.0
+
+DETAILED CLASSES
+Day,Date,Time,Subject,Program,Room,Duration (hrs),Status,Notes
+Friday,2026-01-09,09:00:00 - 10:00:00,Machine Learning,Computer Science Engineering,"Room 401, Building D",1.00,Completed,Class for Machine Learning
+Saturday,2026-01-04,08:00:00 - 09:00:00,Data Structures,Computer Science Engineering,"Room 201, Building B",1.00,Completed,Class for Data Structures
+Saturday,2026-01-24,09:00:00 - 11:00:00,Structural Analysis,Civil Engineering,"Room 401, Building D",2.00,Completed,Class for Structural Analysis
+Saturday,2026-01-17,09:00:00 - 11:00:00,Machine Learning,Computer Science Engineering,"Room 101, Building A",2.00,Completed,Class for Machine Learning
+Saturday,2026-01-25,11:00:00 - 12:00:00,Thermodynamics,Mechanical Engineering,"Lab 3, Building C",1.00,Completed,Class for Thermodynamics
+Saturday,2026-01-25,15:00:00 - 16:00:00,Web Development,Information Technology,"Room 101, Building A",1.00,Completed,Class for Web Development
+Saturday,2026-01-03,15:00:00 - 16:00:00,Signal Processing,Electronics & Communication,"Lab 1, Building A",1.00,Completed,Class for Signal Processing
+Wednesday,2026-01-07,10:00:00 - 11:00:00,Machine Learning,Computer Science Engineering,"Lab 1, Building A",1.00,Completed,Class for Machine Learning
+Wednesday,2026-01-14,11:00:00 - 12:00:00,Python Programming,Computer Science Engineering,"Lab 1, Building A",1.00,Completed,Class for Python Programming
+Wednesday,2026-01-28,14:00:00 - 16:00:00,Thermodynamics,Mechanical Engineering,"Lab 2, Building B",2.00,Completed,Class for Thermodynamics
+
+ATTENDANCE RECORDS
+Date,Subject,Status,Check In,Check Out,Notes
+No attendance records
+
+==================================================
+Report Generated: 2026-01-11 15:36:08
+Faculty Tracker System
+==================================================

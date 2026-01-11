@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Faculty Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .main-content {
+            padding: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .stat-icon.blue { background: rgba(102, 126, 234, 0.1); color: #667eea; }
+        .stat-icon.green { background: rgba(118, 75, 162, 0.1); color: #764ba2; }
+        .stat-icon.orange { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
+        .stat-icon.red { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+        .stat-icon.purple { background: rgba(118, 75, 162, 0.15); color: #764ba2; }
+        .stat-icon.info { background: rgba(23, 162, 184, 0.1); color: #17a2b8; }
+        .stat-icon.cyan { background: rgba(23, 162, 184, 0.15); color: #17a2b8; }
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        .table-card .card-header {
+            background: white;
+            border-bottom: 2px solid #f8f9fa;
+            padding: 20px;
+            font-weight: 600;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .status-completed { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+        .status-scheduled { background: rgba(0, 123, 255, 0.1); color: #007bff; }
+        .status-cancelled { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+        .status-pending { background: rgba(255, 193, 7, 0.15); color: #d39e00; }
+        .status-approved { background: rgba(40, 167, 69, 0.15); color: #28a745; }
+        .status-rejected { background: rgba(220, 53, 69, 0.15); color: #dc3545; }
+        .quick-action-btn {
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .quick-action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .subject-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .subject-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        .subject-info h6 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        .subject-info p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        .subject-meta {
+            text-align: right;
+        }
+        .subject-meta .badge {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-0">
+                <div class="p-4 text-center text-white">
+                    <h4 class="mb-0">Faculty Management</h4>
+                    <p class="small opacity-75 mb-0">Teacher Portal</p>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="{% url 'accounts:teacher_dashboard' %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:log_class' %}">
+                        <i class="bi bi-journal-plus"></i> Log Class
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:class_history' %}">
+                        <i class="bi bi-clock-history"></i> Class History
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:request_subject' %}">
+                        <i class="bi bi-book-plus-fill"></i> Request Subject
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:teacher_schedule' %}">
+                        <i class="bi bi-calendar-week"></i> My Schedule
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:teacher_profile' %}">
+                        <i class="bi bi-person"></i> Profile
+                    </a>
+                    <form action="{% url 'accounts:logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link text-white text-decoration-none" style="background: none; border: none; cursor: pointer; width: 100%; text-align: left; padding: 12px 20px; border-radius: 10px; margin: 5px 10px; transition: all 0.3s ease;">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </nav>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Welcome Banner -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px;">
+                            <div class="card-body text-white p-4">
+                                <h4 class="mb-1">Welcome back, {{ profile.user.get_full_name|default:profile.user.username }}!</h4>
+                                <p class="mb-0 opacity-75">Today is {{ now|date:"F j, Y" }}, have a great day of teaching!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1 small">Monthly Hours</p>
+                                    <h3 class="mb-0">{{ monthly_hours }} hrs</h3>
+                                </div>
+                                <div class="stat-icon blue">
+                                    <i class="bi bi-clock"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1 small">Assigned Subjects</p>
+                                    <h3 class="mb-0">{{ assigned_subjects|length }}</h3>
+                                </div>
+                                <div class="stat-icon cyan">
+                                    <i class="bi bi-book"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1 small">Schedule Slots</p>
+                                    <h3 class="mb-0">{{ schedule_slots_count }}</h3>
+                                </div>
+                                <div class="stat-icon purple">
+                                    <i class="bi bi-calendar-week"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1 small">Pending Requests</p>
+                                    <h3 class="mb-0">{{ pending_requests }}</h3>
+                                </div>
+                                <div class="stat-icon orange">
+                                    <i class="bi bi-hourglass-split"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="mb-3 fw-bold">Quick Actions</h5>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'accounts:log_class' %}" class="text-decoration-none">
+                            <div class="quick-action-btn bg-white shadow-sm h-100">
+                                <div class="stat-icon blue mb-3 mx-auto">
+                                    <i class="bi bi-plus-circle-fill"></i>
+                                </div>
+                                <p class="mb-0 fw-bold text-dark">Log a New Class</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'accounts:class_history' %}" class="text-decoration-none">
+                            <div class="quick-action-btn bg-white shadow-sm h-100">
+                                <div class="stat-icon green mb-3 mx-auto">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                                <p class="mb-0 fw-bold text-dark">Class History</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'accounts:request_subject' %}" class="text-decoration-none">
+                            <div class="quick-action-btn bg-white shadow-sm h-100">
+                                <div class="stat-icon purple mb-3 mx-auto">
+                                    <i class="bi bi-book-plus-fill"></i>
+                                </div>
+                                <p class="mb-0 fw-bold text-dark">Request Subject</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'accounts:teacher_schedule' %}" class="text-decoration-none">
+                            <div class="quick-action-btn bg-white shadow-sm h-100">
+                                <div class="stat-icon cyan mb-3 mx-auto">
+                                    <i class="bi bi-calendar-week-fill"></i>
+                                </div>
+                                <p class="mb-0 fw-bold text-dark">My Schedule</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'accounts:teacher_profile' %}" class="text-decoration-none">
+                            <div class="quick-action-btn bg-white shadow-sm h-100">
+                                <div class="stat-icon info mb-3 mx-auto">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <p class="mb-0 fw-bold text-dark">Profile</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- My Subjects Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="section-title"><i class="bi bi-book me-2"></i>My Assigned Subjects</h5>
+                    </div>
+                    <div class="col-12">
+                        <!-- Debug Info (remove in production) -->
+                        {% if teacher_email %}
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Account email: {{ teacher_email }}
+                            {% if faculty_teacher_id %}
+                                | Faculty Teacher ID: {{ faculty_teacher_id }}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if faculty_teacher_error %}
+                            <div class="alert alert-warning mb-3">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                {{ faculty_teacher_error }}
+                            </div>
+                        {% endif %}
+                        
+                        {% if not faculty_teacher %}
+                            <div class="alert alert-info mb-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Account Status:</strong> 
+                                {% if profile.is_approved %}
+                                    Your account is approved but your faculty record hasn't been created yet. 
+                                    <a href="{% url 'accounts:teacher_sync_faculty' %}" class="btn btn-sm btn-primary ms-2">
+                                        <i class="bi bi-arrow-repeat me-1"></i>Sync Faculty Record
+                                    </a>
+                                {% else %}
+                                    Your account is pending approval. You cannot access subjects until approved.
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        
+                        {% if assigned_subjects %}
+                            {% for subject in assigned_subjects %}
+                                <div class="subject-card">
+                                    <div class="subject-info">
+                                        <h6>{{ subject.code }} - {{ subject.name }}</h6>
+                                        <p>{{ subject.program.name }} {% if subject.semester %} | {{ subject.semester }}{% endif %}</p>
+                                    </div>
+                                    <div class="subject-meta">
+                                        <span class="badge bg-secondary">{{ subject.subject_type|title }}</span>
+                                        <span class="badge bg-info">{{ subject.credits }} Credits</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% elif faculty_teacher %}
+                            <div class="text-center py-5 bg-white rounded-15 shadow-sm">
+                                <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                                <p class="text-muted mb-3">No subjects assigned yet</p>
+                                <a href="{% url 'accounts:request_subject' %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-2"></i>Request a Subject
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Subject Requests Table -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="table-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-list-check me-2"></i>My Subject Requests</span>
+                                <a href="{% url 'accounts:request_subject' %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus me-1"></i>New Request
+                                </a>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="border-0 ps-4">Date</th>
+                                                <th class="border-0">Request Type</th>
+                                                <th class="border-0">Subject / Program</th>
+                                                <th class="border-0">Reason</th>
+                                                <th class="border-0">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for req in all_subject_requests %}
+                                                <tr>
+                                                    <td class="ps-4">{{ req.created_at|date:"M d, Y" }}</td>
+                                                    <td>
+                                                        {% if req.request_type == 'existing' %}
+                                                            <span class="badge bg-info">Access Existing</span>
+                                                        {% else %}
+                                                            <span class="badge bg-primary">New Subject</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if req.request_type == 'existing' and req.existing_subject %}
+                                                            {{ req.existing_subject.name }} ({{ req.existing_subject.code }})
+                                                        {% else %}
+                                                            {{ req.subject_name }} ({{ req.subject_code }})
+                                                            <br>
+                                                            <small class="text-muted">{{ req.program.name }}</small>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <span title="{{ req.reason }}">{{ req.reason|truncatewords:3 }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="status-badge status-{{ req.status }}">
+                                                            {% if req.status == 'pending' %}Pending
+                                                            {% elif req.status == 'approved' %}Approved
+                                                            {% elif req.status == 'rejected' %}Rejected{% endif %}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            {% empty %}
+                                                <tr>
+                                                    <td colspan="5" class="text-center py-5 text-muted">
+                                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                                        No subject requests found
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Class Logs -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="table-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-journal me-2"></i>Recent Class Logs</span>
+                                <a href="{% url 'accounts:class_history' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="border-0 ps-4">Date</th>
+                                                <th class="border-0">Subject</th>
+                                                <th class="border-0">Time</th>
+                                                <th class="border-0">Duration</th>
+                                                <th class="border-0">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for log in class_logs %}
+                                                <tr>
+                                                    <td class="ps-4">{{ log.date }}</td>
+                                                    <td>{{ log.subject.name|default:"General" }}</td>
+                                                    <td>{{ log.start_time }} - {{ log.end_time }}</td>
+                                                    <td>{{ log.duration }} hrs</td>
+                                                    <td>
+                                                        <span class="status-badge status-{{ log.status }}">
+                                                            {% if log.status == 'completed' %}Completed{% elif log.status == 'scheduled' %}Scheduled{% else %}Cancelled{% endif %}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            {% empty %}
+                                                <tr>
+                                                    <td colspan="5" class="text-center py-5 text-muted">
+                                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                                        No class logs found
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

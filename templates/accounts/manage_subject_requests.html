@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Subject Requests - Faculty Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: var(--primary-gradient);
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 14px 24px;
+            border-radius: 12px;
+            margin: 4px 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.18);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .content-card .card-header {
+            background: white;
+            border-bottom: 1px solid #eef2f7;
+            padding: 25px 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .content-card .card-body {
+            padding: 0;
+        }
+
+        .filter-bar {
+            background: #f8fafc;
+            padding: 20px 30px;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 16px;
+            border: 2px solid #e8ecf1;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            border-bottom: 2px solid #eef2f7;
+            padding: 16px 20px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table tbody td {
+            padding: 18px 20px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.15);
+            color: #d39e00;
+        }
+
+        .status-approved {
+            background: rgba(40, 167, 69, 0.15);
+            color: #28a745;
+        }
+
+        .status-rejected {
+            background: rgba(220, 53, 69, 0.15);
+            color: #dc3545;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-approve {
+            background: var(--success-gradient);
+            border: none;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-reject {
+            background: var(--warning-gradient);
+            border: none;
+            color: white;
+        }
+
+        .btn-reject:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-view {
+            border: 2px solid #e8ecf1;
+            background: white;
+            color: #4a5568;
+        }
+
+        .btn-view:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .empty-state-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+        }
+
+        .empty-state-icon i {
+            font-size: 3rem;
+            color: #a0aec0;
+        }
+
+        .alert-custom {
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .alert-pending {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+            border-left: 4px solid #ffc107;
+        }
+
+        .request-info {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .request-info .info-label {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .request-info .info-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 20px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #eef2f7;
+            padding: 25px 30px;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #eef2f7;
+            padding: 20px 30px;
+        }
+
+        .subject-code {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-0">
+                <div class="p-4 text-center text-white">
+                    <h4 class="mb-0 brand-title">Faculty Tracker</h4>
+                    <p class="small opacity-75 mb-0 mt-1">Admin Portal</p>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="{% url 'faculty:dashboard' %}">
+                        <i class="bi bi-grid-1x2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="{% url 'faculty:teacher_list' %}">
+                        <i class="bi bi-people"></i> Teachers
+                    </a>
+                    <a class="nav-link" href="{% url 'faculty:subject_list' %}">
+                        <i class="bi bi-book"></i> Subjects
+                    </a>
+                    <a class="nav-link" href="{% url 'faculty:schedule' %}">
+                        <i class="bi bi-calendar3"></i> Schedule
+                    </a>
+                    <a class="nav-link active" href="{% url 'accounts:manage_subject_requests' %}">
+                        <i class="bi bi-inbox"></i> Subject Requests
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:logout' %}">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h1 class="page-title">Manage Subject Requests</h1>
+                    <p class="page-subtitle">Review and approve subject addition requests from teachers</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-radius: 12px;">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if filter_status == 'pending' %}
+                <!-- Pending Alert -->
+                <div class="alert alert-custom alert-pending d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                    <div>
+                        <strong>Pending Requests</strong>
+                        <p class="mb-0 small">You have subject requests waiting for your review.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Filter Bar -->
+                <div class="content-card mb-4">
+                    <div class="filter-bar">
+                        <form method="GET" class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label">Status</label>
+                                <select name="status" class="form-select" onchange="this.form.submit()">
+                                    <option value="">All Requests</option>
+                                    <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pending</option>
+                                    <option value="approved" {% if filter_status == 'approved' %}selected{% endif %}>Approved</option>
+                                    <option value="rejected" {% if filter_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <a href="{% url 'accounts:manage_subject_requests' %}" class="btn btn-outline-secondary w-100">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Reset
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Requests Table -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-inbox me-2"></i>Subject Requests</span>
+                            <span class="badge bg-primary">{{ requests|length }} requests</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if requests %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Teacher</th>
+                                        <th>Subject Details</th>
+                                        <th>Program</th>
+                                        <th>Type</th>
+                                        <th>Semester</th>
+                                        <th>Status</th>
+                                        <th>Requested</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for req in requests %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="teacher-avatar-small me-2">
+                                                    {{ req.teacher.user.first_name|first }}{{ req.teacher.user.last_name|first }}
+                                                </div>
+                                                <div>
+                                                    <strong>{{ req.teacher.full_name }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ req.teacher.user.email }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if req.request_type == 'existing' %}
+                                                <span class="badge bg-info me-2">Access</span>
+                                                {% if req.existing_subject %}
+                                                    <span class="subject-code">{{ req.existing_subject.code }}</span>
+                                                    <strong class="ms-2">{{ req.existing_subject.name }}</strong>
+                                                {% else %}
+                                                    <span class="text-muted">Subject not selected</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="badge bg-primary me-2">New</span>
+                                                <span class="subject-code">{{ req.subject_code }}</span>
+                                                <strong class="ms-2">{{ req.subject_name }}</strong>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if req.program %}
+                                                {{ req.program.name }}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if req.request_type == 'existing' %}
+                                                <span class="badge bg-secondary">Existing</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ req.get_subject_type_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ req.semester|default:"N/A" }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ req.status }}">
+                                                {{ req.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ req.created_at|date:"M d, Y" }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                {% if req.status == 'pending' %}
+                                                <form action="{% url 'accounts:approve_subject_request' req.id %}" method="POST" style="display: inline;">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-action btn-approve text-white">
+                                                        <i class="bi bi-check-lg me-1"></i>Approve
+                                                    </button>
+                                                </form>
+                                                <button class="btn btn-action btn-reject text-white" data-bs-toggle="modal" data-bs-target="#rejectModal{{ req.id }}">
+                                                    <i class="bi bi-x-lg me-1"></i>Reject
+                                                </button>
+                                                {% else %}
+                                                <span class="text-muted small">
+                                                    {% if req.reviewed_by %}
+                                                        Reviewed by {{ req.reviewed_by.get_full_name|default:req.reviewed_by.username }}
+                                                    {% endif %}
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Reject Modal -->
+                                    <div class="modal fade" id="rejectModal{{ req.id }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Reject Subject Request</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form action="{% url 'accounts:reject_subject_request' req.id %}" method="POST">
+                                                    {% csrf_token %}
+                                                    <div class="modal-body">
+                                                        <p>You are about to reject this subject request.</p>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Reason for Rejection</label>
+                                                            <textarea name="review_notes" class="form-control" rows="3" placeholder="Enter reason for rejection..."></textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-danger">Reject Request</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="bi bi-inbox"></i>
+                            </div>
+                            <h5 class="mb-3" style="color: #4a5568;">No Subject Requests Found</h5>
+                            <p class="text-muted mx-auto" style="max-width: 400px;">
+                                {% if filter_status %}
+                                    No requests match your filter criteria.
+                                {% else %}
+                                    There are no subject requests at this time.
+                                {% endif %}
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

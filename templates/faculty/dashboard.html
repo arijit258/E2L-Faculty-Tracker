@@ -1,0 +1,581 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Faculty Tracker{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1>Welcome Back!</h1>
+    <p>Here's what's happening at Easy2Learning today.</p>
+</div>
+
+<!-- Date Filter -->
+<div class="content-card animate-fadeInUp mb-4">
+    <div class="content-card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Start Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ start_date|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">End Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date|default:'' }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter me-2"></i>Apply
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'faculty:dashboard' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-redo me-2"></i>Reset
+                </a>
+            </div>
+            {% if start_date or end_date %}
+            <div class="col-md-2">
+                <span class="badge bg-info p-3">Date Filter Active</span>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Pending Approvals Alert -->
+{% if pending_teachers > 0 or pending_subject_requests > 0 %}
+<div class="row g-4 mb-4">
+    {% if pending_teachers > 0 %}
+    <div class="col-md-6">
+        <a href="{% url 'faculty:teacher_list' %}?status=pending" class="text-decoration-none">
+            <div class="stat-card warning animate-fadeInUp" style="cursor: pointer;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Pending Teachers</p>
+                        <h3 class="mb-0">{{ pending_teachers }}</h3>
+                    </div>
+                    <div class="icon warning">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                </div>
+                <p class="mb-0 mt-2 small text-warning">Click to review pending approvals</p>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+    {% if pending_subject_requests > 0 %}
+    <div class="col-md-6">
+        <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#subjectRequestsModal">
+            <div class="stat-card danger animate-fadeInUp" style="cursor: pointer;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Subject Requests</p>
+                        <h3 class="mb-0">{{ pending_subject_requests }}</h3>
+                    </div>
+                    <div class="stat-icon red">
+                        <i class="fas fa-book-plus"></i>
+                    </div>
+                </div>
+                <p class="mb-0 mt-2 small text-danger">Click to review subject requests</p>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fadeInUp" style="animation-delay: 0.1s;">
+            <div class="icon primary">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <h3>{{ total_teachers }}</h3>
+            <p>Total Teachers</p>
+            <div class="trend up">
+                <i class="fas fa-arrow-up"></i>
+                <span>{{ active_teachers }} active</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card success animate-fadeInUp" style="animation-delay: 0.2s;">
+            <div class="icon success">
+                <i class="fas fa-book"></i>
+            </div>
+            <h3>{{ total_subjects }}</h3>
+            <p>Total Subjects</p>
+            <div class="trend up">
+                <i class="fas fa-arrow-up"></i>
+                <span>{{ active_subjects }} active</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card warning animate-fadeInUp" style="animation-delay: 0.3s;">
+            <div class="icon warning">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3>{{ scheduled_sessions }}</h3>
+            <p>Scheduled Classes</p>
+            <div class="trend">
+                <i class="fas fa-clock"></i>
+                <span>This week</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card info animate-fadeInUp" style="animation-delay: 0.4s;">
+            <div class="icon info">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3>{{ total_sessions }}</h3>
+            <p>Total Sessions</p>
+            <div class="trend up">
+                <i class="fas fa-arrow-up"></i>
+                <span>All time</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Row -->
+<div class="row g-4">
+    <!-- Today's Classes -->
+    <div class="col-lg-8">
+        <div class="content-card animate-fadeInUp" style="animation-delay: 0.5s;">
+            <div class="content-card-header">
+                <h5><i class="fas fa-calendar-day me-2 text-primary"></i>Today's Classes</h5>
+                <a href="{% url 'faculty:schedule' %}" class="btn btn-outline-primary btn-sm">
+                    View All <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="content-card-body">
+                {% if todays_sessions %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Teacher</th>
+                                <th>Subject</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in todays_sessions %}
+                            <tr>
+                                <td>
+                                    <span class="fw-bold">{{ session.start_time|time:"g:i A" }}</span>
+                                    <span class="text-muted"> - {{ session.end_time|time:"g:i A" }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-color); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600;">
+                                            {{ session.teacher.first_name|first }}{{ session.teacher.last_name|first }}
+                                        </div>
+                                        <span>{{ session.teacher.full_name }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ session.subject.name }}</td>
+                                <td><i class="fas fa-map-marker-alt me-1 text-muted"></i> {{ session.room|default:"Not assigned" }}</td>
+                                <td>
+                                    {% if session.status == 'scheduled' %}
+                                    <span class="badge bg-success">Scheduled</span>
+                                    {% elif session.status == 'in_progress' %}
+                                    <span class="badge bg-primary">In Progress</span>
+                                    {% elif session.status == 'completed' %}
+                                    <span class="badge bg-secondary">Completed</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">{{ session.status|title }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <h5>No Classes Today</h5>
+                    <p>There are no scheduled classes for {{ today|date:"l, F j, Y" }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Charts Row -->
+        <div class="row g-4 mt-0">
+            <!-- Department Distribution Chart -->
+            <div class="col-md-6">
+                <div class="content-card animate-fadeInUp" style="animation-delay: 0.6s;">
+                    <div class="content-card-header">
+                        <h5><i class="fas fa-chart-pie me-2 text-primary"></i>Teachers by Department</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <canvas id="departmentChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weekly Schedule Chart -->
+            <div class="col-md-6">
+                <div class="content-card animate-fadeInUp" style="animation-delay: 0.7s;">
+                    <div class="content-card-header">
+                        <h5><i class="fas fa-chart-bar me-2 text-primary"></i>Weekly Schedule</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <canvas id="weeklyChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Sidebar -->
+    <div class="col-lg-4">
+        <!-- Upcoming Sessions -->
+        <div class="content-card animate-fadeInUp" style="animation-delay: 0.5s;">
+            <div class="content-card-header">
+                <h5><i class="fas fa-clock me-2 text-primary"></i>Upcoming Classes</h5>
+            </div>
+            <div class="content-card-body p-0">
+                {% if upcoming_sessions %}
+                <div class="list-group list-group-flush">
+                    {% for session in upcoming_sessions %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ session.subject.name }}</h6>
+                                <p class="mb-1 text-muted small">
+                                    <i class="fas fa-user-tie me-1"></i>{{ session.teacher.full_name }}
+                                </p>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>{{ session.get_day_of_week_display }} 
+                                    <i class="fas fa-clock ms-2 me-1"></i>{{ session.start_time|time:"g:i A" }}
+                                </small>
+                            </div>
+                            <span class="badge bg-light text-dark">{{ session.duration }} hrs</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-calendar-check"></i>
+                    <p class="mb-0">No upcoming classes</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="content-card animate-fadeInUp" style="animation-delay: 0.6s;">
+            <div class="content-card-header">
+                <h5><i class="fas fa-bell me-2 text-primary"></i>Recent Activity</h5>
+            </div>
+            <div class="content-card-body">
+                {% for activity in recent_activities %}
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="flex-shrink-0">
+                        <div class="bg-{{ activity.color }}-light rounded-circle p-2" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas {{ activity.icon }} text-{{ activity.color }}"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0 small">{{ activity.title }}</h6>
+                        <p class="mb-0 text-muted small">{{ activity.description }}</p>
+                        <small class="text-muted">{{ activity.time }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="content-card animate-fadeInUp" style="animation-delay: 0.7s;">
+            <div class="content-card-header">
+                <h5><i class="fas fa-bolt me-2 text-primary"></i>Quick Actions</h5>
+            </div>
+            <div class="content-card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'faculty:teacher_add' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add Teacher
+                    </a>
+                    <a href="{% url 'faculty:program_add' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-plus me-2"></i>Add Program
+                    </a>
+                    <a href="{% url 'faculty:subject_add' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-plus me-2"></i>Add Subject
+                    </a>
+                    <a href="{% url 'faculty:session_add' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar-plus me-2"></i>Schedule Class
+                    </a>
+                    <a href="{% url 'faculty:reports' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-line me-2"></i>View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Teacher Hours Chart -->
+<div class="content-card animate-fadeInUp" style="animation-delay: 0.8s;">
+    <div class="content-card-header">
+        <h5><i class="fas fa-user-clock me-2 text-primary"></i>Top Teachers by Hours Taught</h5>
+    </div>
+    <div class="content-card-body">
+        <canvas id="teacherHoursChart" height="80"></canvas>
+    </div>
+</div>
+
+<!-- Subject Requests Modal -->
+<div class="modal fade" id="subjectRequestsModal" tabindex="-1" aria-labelledby="subjectRequestsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="subjectRequestsModalLabel">
+                    <i class="fas fa-book-plus me-2 text-warning"></i>Subject Addition Requests
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {% if subject_requests %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Code</th>
+                                <th>Program</th>
+                                <th>Teacher</th>
+                                <th>Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in subject_requests %}
+                            <tr>
+                                <td>
+                                    <strong>{% if request.request_type == 'existing' %}{{ request.existing_subject.name }}{% else %}{{ request.subject_name }}{% endif %}</strong>
+                                    {% if request.description %}
+                                    <p class="mb-0 text-muted small">{{ request.description|truncatewords:3 }}</p>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-primary">{% if request.request_type == 'existing' %}{{ request.existing_subject.code }}{% else %}{{ request.subject_code }}{% endif %}</span></td>
+                                <td>{% if request.request_type == 'existing' %}{{ request.existing_subject.program.name }}{% else %}{{ request.program.name }}{% endif %}</td>
+                                <td>{{ request.teacher.full_name }}</td>
+                                <td>
+                                    {% if request.subject_type == 'theory' %}
+                                    <span class="badge bg-info">Theory</span>
+                                    {% elif request.subject_type == 'practical' %}
+                                    <span class="badge bg-success">Practical</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Both</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <form action="{% url 'accounts:approve_subject_request' request.id %}" method="POST">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-success btn-sm" title="Approve">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        <form action="{% url 'accounts:reject_subject_request' request.id %}" method="POST">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Reject">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-check-circle text-success"></i>
+                    <h5>All Caught Up!</h5>
+                    <p>No pending subject requests.</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Department Distribution Pie Chart
+    const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+    let departmentData = {{ teachers_by_department|safe }};
+    
+    // Fallback data if empty
+    if (!departmentData || departmentData.length === 0) {
+        departmentData = [
+            {'department__name': 'No Data', 'count': 1}
+        ];
+    }
+    
+    new Chart(departmentCtx, {
+        type: 'doughnut',
+        data: {
+            labels: departmentData.map(item => item.department__name || 'Unassigned'),
+            datasets: [{
+                data: departmentData.map(item => item.count || 0),
+                backgroundColor: [
+                    '#4f46e5',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444',
+                    '#3b82f6',
+                    '#8b5cf6'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+    
+    // Weekly Schedule Bar Chart
+    const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+    let sessionsPerDay = {{ sessions_per_day|safe }};
+    const dayOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    
+    // Fallback if empty
+    if (!sessionsPerDay || sessionsPerDay.length === 0) {
+        sessionsPerDay = dayOrder.map(day => ({
+            'day_of_week': day,
+            'count': 0
+        }));
+    }
+    
+    const sessionCounts = dayOrder.map(day => {
+        const item = sessionsPerDay.find(s => s.day_of_week === day);
+        return item ? item.count : 0;
+    });
+    
+    new Chart(weeklyCtx, {
+        type: 'bar',
+        data: {
+            labels: dayLabels,
+            datasets: [{
+                label: 'Sessions',
+                data: sessionCounts,
+                backgroundColor: '#4f46e5',
+                borderRadius: 8,
+                barThickness: 30
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    grid: {
+                        display: true,
+                        drawBorder: false
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+    
+    // Teacher Hours Horizontal Bar Chart
+    const teacherHoursCtx = document.getElementById('teacherHoursChart').getContext('2d');
+    let teacherHours = {{ teacher_hours|safe }};
+    
+    // Fallback if empty
+    if (!teacherHours || teacherHours.length === 0) {
+        teacherHours = [
+            {'first_name': 'No', 'last_name': 'Data', 'total_hours': 0}
+        ];
+    }
+    
+    new Chart(teacherHoursCtx, {
+        type: 'bar',
+        data: {
+            labels: teacherHours.map(t => t.first_name + ' ' + t.last_name),
+            datasets: [{
+                label: 'Hours Taught',
+                data: teacherHours.map(t => t.total_hours || 0),
+                backgroundColor: teacherHours.map((_, i) => {
+                    const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4'];
+                    return colors[i % colors.length];
+                }),
+                borderRadius: 8,
+                barThickness: 40
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Hours'
+                    },
+                    grid: {
+                        display: true,
+                        drawBorder: false
+                    }
+                },
+                y: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

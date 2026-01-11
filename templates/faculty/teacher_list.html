@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teachers - Faculty Tracker{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Teachers</h1>
+        <p>Manage faculty members and their details</p>
+    </div>
+    <a href="{% url 'faculty:teacher_add' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Add Teacher
+    </a>
+</div>
+
+<!-- Pending Approvals Section -->
+{% if pending_approvals > 0 %}
+<div class="content-card animate-fadeInUp border-warning">
+    <div class="content-card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="icon warning me-3">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1 text-warning">Pending Teacher Approvals</h5>
+                    <p class="mb-0 text-muted">There are {{ pending_approvals }} teacher registration(s) waiting for approval</p>
+                </div>
+            </div>
+            <a href="{% url 'faculty:teacher_list' %}?status=pending" class="btn btn-warning">
+                <i class="fas fa-check me-2"></i>Review Pending
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Filters Card -->
+<div class="content-card animate-fadeInUp">
+    <div class="content-card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Search by name, email, ID..." value="{{ request.GET.search|default:'' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                    <option value="on_leave" {% if request.GET.status == 'on_leave' %}selected{% endif %}>On Leave</option>
+                    <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending Approval</option>
+                    <option value="rejected" {% if request.GET.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if request.GET.department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search me-2"></i>Filter
+                </button>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <a href="{% url 'faculty:teacher_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-redo me-2"></i>Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if request.GET.status == 'pending' %}
+<!-- Pending Teacher Approvals Table -->
+<div class="content-card animate-fadeInUp">
+    <div class="content-card-header">
+        <h5><i class="fas fa-user-clock me-2 text-warning"></i>Pending Teacher Approvals</h5>
+    </div>
+    <div class="content-card-body p-0">
+        {% if pending_teacher_profiles %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Teacher</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Qualification</th>
+                        <th>Applied Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in pending_teacher_profiles %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="teacher-avatar-small me-2">
+                                    {{ profile.user.first_name|first }}{{ profile.user.last_name|first }}
+                                </div>
+                                <strong>{{ profile.full_name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ profile.user.email }}</td>
+                        <td>{{ profile.department|default:"Not specified" }}</td>
+                        <td>{{ profile.qualification|default:"Not specified" }}</td>
+                        <td>{{ profile.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'faculty:teacher_approve' profile.id %}" class="btn btn-success btn-sm" title="Approve">
+                                    <i class="fas fa-check"></i> Approve
+                                </a>
+                                <form action="{% url 'faculty:teacher_approve' profile.id %}" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Reject" onclick="return confirm('Are you sure you want to reject this teacher?');">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-check-circle text-success"></i>
+            <h5>All Caught Up!</h5>
+            <p>No pending teacher approvals at this time.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if request.GET.status == 'rejected' %}
+<!-- Rejected Teacher Profiles Table -->
+<div class="content-card animate-fadeInUp">
+    <div class="content-card-header">
+        <h5><i class="fas fa-user-times me-2 text-danger"></i>Rejected Teacher Profiles</h5>
+    </div>
+    <div class="content-card-body p-0">
+        {% if rejected_teacher_profiles %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Teacher</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Qualification</th>
+                        <th>Rejected Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in rejected_teacher_profiles %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="teacher-avatar-small me-2">
+                                    {{ profile.user.first_name|first }}{{ profile.user.last_name|first }}
+                                </div>
+                                <strong>{{ profile.full_name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ profile.user.email }}</td>
+                        <td>{{ profile.department|default:"Not specified" }}</td>
+                        <td>{{ profile.qualification|default:"Not specified" }}</td>
+                        <td>{{ profile.updated_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <form action="{% url 'faculty:teacher_approve' profile.id %}" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-success btn-sm" title="Re-approve">
+                                        <i class="fas fa-check"></i> Re-approve
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-check-circle text-success"></i>
+            <h5>No Rejected Teachers</h5>
+            <p>There are no rejected teacher profiles.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Teachers Grid -->
+<div class="row g-4">
+    {% for teacher in teachers %}
+    <div class="col-md-6 col-lg-4">
+        <div class="content-card teacher-card animate-fadeInUp" style="animation-delay: {{ forloop.counter0|add:1 }}00ms;">
+            <div class="content-card-body text-center">
+                {% if teacher.photo %}
+                <img src="{{ teacher.photo.url }}" alt="{{ teacher.full_name }}" 
+                     class="rounded-circle mb-3" style="width: 80px; height: 80px; object-fit: cover;">
+                {% else %}
+                <div class="teacher-avatar mx-auto mb-3">
+                    {{ teacher.first_name|first }}{{ teacher.last_name|first }}
+                </div>
+                {% endif %}
+                
+                <h5 class="mb-1">{{ teacher.full_name }}</h5>
+                <p class="text-muted small mb-2">{{ teacher.employee_id }}</p>
+                
+                {% if teacher.status == 'active' %}
+                <span class="badge bg-success mb-3">Active</span>
+                {% elif teacher.status == 'on_leave' %}
+                <span class="badge bg-warning mb-3">On Leave</span>
+                {% else %}
+                <span class="badge bg-secondary mb-3">Inactive</span>
+                {% endif %}
+                
+                <div class="d-flex justify-content-center gap-3 mb-3 text-muted small">
+                    <span><i class="fas fa-envelope me-1"></i>{{ teacher.email }}</span>
+                </div>
+                
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{% url 'faculty:teacher_detail' teacher.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="{% url 'faculty:teacher_edit' teacher.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ teacher.pk }}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card-footer bg-transparent border-top">
+                <div class="row text-center">
+                    <div class="col-4 border-end">
+                        <h6 class="mb-0">{{ teacher.total_sessions_conducted }}</h6>
+                        <small class="text-muted">Sessions</small>
+                    </div>
+                    <div class="col-4 border-end">
+                        <h6 class="mb-0">{{ teacher.total_hours_taught }}</h6>
+                        <small class="text-muted">Hours</small>
+                    </div>
+                    <div class="col-4">
+                        <h6 class="mb-0">{{ teacher.experience_years }}</h6>
+                        <small class="text-muted">Years Exp</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Delete Modal -->
+        <div class="modal fade" id="deleteModal{{ teacher.pk }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete Teacher</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete <strong>{{ teacher.full_name }}</strong>?</p>
+                        <p class="text-muted small mb-0">This action cannot be undone. All associated sessions will also be deleted.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form action="{% url 'faculty:teacher_delete' teacher.pk %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state content-card">
+            <i class="fas fa-users"></i>
+            <h5>No Teachers Found</h5>
+            <p>{% if request.GET.search %}No teachers match your search criteria.{% else %}Get started by adding your first teacher.{% endif %}</p>
+            <a href="{% url 'faculty:teacher_add' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add Teacher
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1">&laquo; First</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+        </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active">
+            <span class="page-link">{{ num }}</span>
+        </li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<style>
+    .teacher-card {
+        transition: all 0.3s ease;
+    }
+    
+    .teacher-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .teacher-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), #818cf8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 28px;
+        font-weight: 600;
+    }
+    
+    .card-footer {
+        padding: 15px;
+    }
+    
+    .card-footer h6 {
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .teacher-avatar-small {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), #818cf8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    
+    .icon.warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+</style>
+{% endblock %}
